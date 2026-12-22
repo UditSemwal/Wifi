@@ -64,7 +64,7 @@ export async function createPublicComplaint({ phone, description }) {
     .limit(1);
   unwrap(unresolved);
   if (unresolved.count >= MAX_UNRESOLVED) {
-    throw new AppError(429, 'Is number se kaafi complaints pehle se open hain. Kripya humein call karein.');
+    throw new AppError(429, 'There are already many open complaints from this number. Please call us.');
   }
 
   let notes = 'Sent from the customer link. Call to confirm.';

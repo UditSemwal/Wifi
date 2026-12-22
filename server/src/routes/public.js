@@ -15,7 +15,7 @@ const limiter = (options) => rateLimit({ standardHeaders: true, legacyHeaders: f
 const addressLimit = limiter({
   windowMs: HOUR,
   limit: 30,
-  message: { error: 'Abhi bahut zyada requests aa rahi hain. Thodi der baad try karein.' },
+  message: { error: 'Too many requests right now. Please try again later.' },
 });
 
 // Counted for every number, registered or not, so it gives nothing away.
@@ -23,7 +23,7 @@ const phoneLimit = limiter({
   windowMs: 24 * HOUR,
   limit: 3,
   keyGenerator: (req) => req.valid.body.phone,
-  message: { error: 'Is number se aaj kaafi complaints aa chuki hain. Kripya humein call karein.' },
+  message: { error: 'Too many complaints from this number today. Please call us.' },
 });
 
 router.post(
@@ -42,14 +42,14 @@ router.post(
 const payLimit = limiter({
   windowMs: HOUR,
   limit: 200,
-  message: { error: 'Abhi bahut zyada requests aa rahi hain. Thodi der baad try karein.' },
+  message: { error: 'Too many requests right now. Please try again later.' },
 });
 
 const claimLimit = limiter({
   windowMs: 24 * HOUR,
   limit: 10,
   keyGenerator: (req) => req.valid.params.token,
-  message: { error: 'Aaj kaafi baar try ho chuka hai. Kripya humein call karein.' },
+  message: { error: 'Too many tries today. Please call us.' },
 });
 
 router.get('/pay/:token', payLimit, validate({ params: payParams }), async (req, res) => {

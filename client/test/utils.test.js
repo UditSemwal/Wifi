@@ -15,7 +15,7 @@ const customer = {
 
 test('reminder has the name, amount and due date', () => {
   const message = reminderMessage(customer, 'Sharma Net');
-  for (const part of ['Ravi & Sons', '₹998', '2 mahine', '10 Nov 2026', 'Sharma Net']) {
+  for (const part of ['Ravi & Sons', '₹998', '2 months', '10 Nov 2026', 'Sharma Net']) {
     assert.ok(message.includes(part), part);
   }
 });

@@ -44,7 +44,7 @@ async function findByToken(token) {
       .is('deleted_at', null)
       .maybeSingle(),
   );
-  if (!customer) throw new AppError(404, 'Ye payment link sahi nahi hai. Naya link maangein.');
+  if (!customer) throw new AppError(404, 'This payment link is not valid. Please ask for a new one.');
   return withDueInfo(customer);
 }
 
@@ -79,7 +79,7 @@ export async function getPayPage(token) {
 export async function createClaim(token, { months, utr }) {
   const customer = await findByToken(token);
   if (customer.status !== 'active') {
-    throw new AppError(409, 'Aapka connection abhi band hai. Kripya humein call karein.');
+    throw new AppError(409, 'Your connection is inactive. Please call us.');
   }
 
   const { error } = await supabase.from('payment_claims').insert({
@@ -92,7 +92,7 @@ export async function createClaim(token, { months, utr }) {
   if (error?.code === '23505') {
     throw new AppError(
       409,
-      'Ye UTR number pehle bheja ja chuka hai, ya aapki ek payment abhi check ho rahi hai.',
+      'This UTR number was already sent, or we are still checking your last payment.',
     );
   }
   unwrap({ error });

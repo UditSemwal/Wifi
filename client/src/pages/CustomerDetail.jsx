@@ -139,7 +139,7 @@ export function CustomerDetail() {
           link={payPageLink(customer)}
           phone={customer.phone}
           message={(link) =>
-            `Namaste ${customer.name} ji,\n\nApna WiFi bill dekhne aur UPI se pay karne ke liye:\n${link}\n\nDhanyavaad,\n${BUSINESS_NAME}`
+            `Hello ${customer.name},\n\nSee your WiFi bill and pay by UPI here:\n${link}\n\nThank you,\n${BUSINESS_NAME}`
           }
           onClose={close}
         />

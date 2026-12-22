@@ -66,7 +66,7 @@ export function Complaints() {
           text="Customers open this link and send a complaint with their registered mobile number. They do not need to log in."
           link={`${window.location.origin}/complaint`}
           message={(link) =>
-            `Internet mein koi problem hai? Apni complaint yahan bhejein:\n${link}\n\n${BUSINESS_NAME}`
+            `Having a problem with your internet? Send your complaint here:\n${link}\n\n${BUSINESS_NAME}`
           }
           onClose={() => setSharing(false)}
         />

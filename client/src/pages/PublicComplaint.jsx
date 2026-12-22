@@ -32,27 +32,27 @@ export function PublicComplaint() {
       <main className="mx-auto max-w-md px-5 py-8">
         {sent ? (
           <div role="status">
-            <h1 className="text-[28px] leading-tight font-semibold text-green">Complaint bhej di gayi</h1>
+            <h1 className="text-[28px] leading-tight font-semibold text-green">Complaint sent</h1>
             <p className="mt-3">
-              Aapne ye number diya hai: <strong className="break-words">{phone}</strong>
+              You entered this number: <strong className="break-words">{phone}</strong>
             </p>
             <p className="mt-3">
-              Agar ye number hamare paas registered hai, to hum isi par call karenge. Number galat hai to complaint dobara
-              bhejein.
+              If this number is registered with us, we will call you on it. If the number is wrong, send the complaint
+              again.
             </p>
             <Button variant="outline" className="mt-6 w-full" onClick={() => setSent(false)}>
-              Number ya problem badlein
+              Change number or problem
             </Button>
           </div>
         ) : (
           <>
-            <h1 className="text-[28px] leading-tight font-semibold">Internet mein problem hai?</h1>
-            <p className="mt-2 mb-6 text-soft">Neeche details bharein. Hum aapko call karenge.</p>
+            <h1 className="text-[28px] leading-tight font-semibold">Problem with your internet?</h1>
+            <p className="mt-2 mb-6 text-soft">Fill in the details below. We will call you.</p>
             <form onSubmit={submit} className="space-y-4" noValidate>
               <Field
                 label="Mobile number"
-                hint="Wahi number jo connection lete waqt diya tha."
-                error={fields.phone && '10 digit ka sahi mobile number likhein.'}
+                hint="The number you gave when you took the connection."
+                error={fields.phone && 'Enter a valid 10-digit mobile number.'}
               >
                 {(props) => (
                   <input
@@ -65,7 +65,7 @@ export function PublicComplaint() {
                   />
                 )}
               </Field>
-              <Field label="Kya problem hai?" hint="Jaise: subah se net band hai." error={fields.description}>
+              <Field label="What is the problem?" hint="For example: no internet since morning." error={fields.description}>
                 {(props) => (
                   <textarea
                     {...props}
@@ -78,7 +78,7 @@ export function PublicComplaint() {
               </Field>
               <FormError message={message} />
               <Button type="submit" className="w-full" disabled={busy}>
-                {busy ? 'Bhej rahe hain…' : 'Complaint bhejein'}
+                {busy ? 'Sending…' : 'Send complaint'}
               </Button>
             </form>
           </>

@@ -91,25 +91,25 @@ export const complaintBody = z.object({
   notes: notes.default(''),
 });
 
-// Sent by a customer from the public page, so messages are in Hinglish.
+// Sent by a customer from the public page.
 export const publicComplaintBody = z.object({
   phone,
   description: z
-    .string({ error: 'Apni problem likhein.' })
+    .string({ error: 'Describe the problem.' })
     .trim()
-    .min(5, 'Problem thodi detail mein likhein.')
-    .max(500, 'Problem 500 characters se kam mein likhein.'),
+    .min(5, 'Describe the problem in a little more detail.')
+    .max(500, 'Use at most 500 characters.'),
 });
 
-// Used by the customer's payment link, so messages are in Hinglish.
-export const payParams = z.object({ token: z.uuid({ error: 'Ye payment link sahi nahi hai.' }) });
+// Used by the customer's payment link.
+export const payParams = z.object({ token: z.uuid({ error: 'This payment link is not valid.' }) });
 
 export const claimBody = z.object({
   months: z.coerce.number().int().min(1).max(12),
   utr: z
-    .string({ error: 'UTR number likhein.' })
+    .string({ error: 'Enter the UTR number.' })
     .transform((v) => v.replace(/\s/g, ''))
-    .refine((v) => /^\d{12}$/.test(v), 'UTR 12 digit ka number hota hai. Payment ki receipt mein dekhein.'),
+    .refine((v) => /^\d{12}$/.test(v), 'A UTR number has 12 digits. Check your payment receipt.'),
 });
 
 export const complaintUpdate = z.object({

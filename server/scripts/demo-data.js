@@ -81,9 +81,9 @@ function buildPayments() {
 }
 
 const COMPLAINTS = [
-  { customer: 1, description: 'Internet subah se band hai.', status: 'open', notes: '', daysAgo: 0 },
-  { customer: 4, description: 'Raat ko speed bahut slow aati hai.', status: 'in_progress', notes: 'Technician kal visit karega.', daysAgo: 2 },
-  { customer: 5, description: 'Router ki red light jal rahi thi.', status: 'resolved', notes: 'Cable badal di, ab theek hai.', daysAgo: 6 },
+  { customer: 1, description: 'No internet since morning.', status: 'open', notes: '', daysAgo: 0 },
+  { customer: 4, description: 'Speed is very slow at night.', status: 'in_progress', notes: 'Technician will visit tomorrow.', daysAgo: 2 },
+  { customer: 5, description: 'Router was showing a red light.', status: 'resolved', notes: 'Cable replaced. Working now.', daysAgo: 6 },
 ].map((sample, index) => ({
   id: makeId('eeee', index + 1),
   customer_id: customerId(sample.customer),
