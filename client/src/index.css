@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+
+/* Colours come from the four wire pairs inside a LAN cable:
+   orange = overdue, blue = due soon, green = paid, brown = inactive. */
+@theme {
+  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+  --color-ink: #14264b;
+  --color-soft: #536079;
+  --color-line: #d3dae6;
+  --color-ground: #edf1f7;
+  --color-orange: #c24a00;
+  --color-blue: #1a5fc4;
+  --color-green: #0b7443;
+  --color-brown: #7d5233;
+}
+
+@layer base {
+  body {
+    @apply bg-ground font-sans text-[17px] leading-snug text-ink;
+  }
+  button,
+  a,
+  select {
+    touch-action: manipulation;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+}
+
+/* 16px or larger stops iPhones from zooming into a field. */
+@utility control {
+  @apply block min-h-12 w-full rounded-md border border-[#8793aa] bg-white px-3 py-2 text-[17px] text-ink;
+  &[aria-invalid='true'] {
+    @apply border-orange;
+  }
+}
+
+/* The wire on the left of a customer row. Striped = due soon, solid = overdue. */
+@utility wire {
+  width: 7px;
+  flex: none;
+  align-self: stretch;
+  background: var(--wire);
+}
+@utility wire-striped {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--wire) 0 6px,
+    color-mix(in srgb, var(--wire) 18%, white) 6px 12px
+  );
+}
+
+/* Form sheet: slides from the bottom on phones, centred on bigger screens. */
+dialog.sheet {
+  width: 100%;
+  max-width: 32rem;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  color: inherit;
+}
+dialog.sheet::backdrop {
+  background: rgb(20 38 75 / 0.55);
+}
+@media (min-width: 640px) {
+  dialog.sheet {
+    margin: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.sheet[open] {
+    animation: sheet-in 0.18s ease-out;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(2rem);
+  }
+}

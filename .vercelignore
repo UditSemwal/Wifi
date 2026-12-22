@@ -1,0 +1,8 @@
+# Never uploaded to Vercel. Settings go in Vercel's Environment Variables.
+.env
+.env.local
+node_modules
+dist
+Claude outputs
+supabase
+render.yaml
