@@ -25,6 +25,12 @@ services:
         sync: false
       - key: CLIENT_ORIGIN
         sync: false
+      - key: UPI_ID
+        sync: false
+      - key: UPI_NAME
+        sync: false
+      - key: OWNER_WHATSAPP
+        sync: false
 
   - type: web
     name: netbill

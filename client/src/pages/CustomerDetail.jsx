@@ -9,10 +9,13 @@ import { CustomerForm } from '../components/CustomerForm.jsx';
 import { PaymentForm } from '../components/PaymentForm.jsx';
 import { PaymentList } from '../components/PaymentList.jsx';
 import { ReminderButton } from '../components/ReminderButton.jsx';
+import { ShareLink } from '../components/ShareLink.jsx';
 import { Button, ConfirmSheet, LoadState, Pager } from '../components/ui.jsx';
 import { customerWire, Wire } from '../components/Wire.jsx';
 import { useSubmit } from '../components/useSubmit.js';
 import { useToast } from '../context/ToastContext.jsx';
+import { BUSINESS_NAME } from '../utils/business.js';
+import { payPageLink } from '../utils/upi.js';
 import { dueText, formatDate, formatMoney, formatPhone } from '../utils/format.js';
 
 // Same rule as the dashboard: active, and overdue or due within 3 days.
@@ -22,7 +25,7 @@ export function CustomerDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const [open, setOpen] = useState(null); // 'pay' | 'edit' | 'delete' | 'complaint'
+  const [open, setOpen] = useState(null); // 'pay' | 'edit' | 'delete' | 'complaint' | 'link'
   const [paymentPage, setPaymentPage] = useState(1);
   const [complaintPage, setComplaintPage] = useState(1);
   const state = useApi(`/customers/${id}`);
@@ -75,6 +78,11 @@ export function CustomerDetail() {
                     Record payment
                   </Button>
                   {needsReminder(customer) && <ReminderButton customer={customer} />}
+                  {customer.pay_token && customer.status === 'active' && (
+                    <Button variant="outline" className="col-span-2" onClick={() => setOpen('link')}>
+                      UPI payment link
+                    </Button>
+                  )}
                   <Button variant="outline" onClick={() => setOpen('edit')}>
                     Edit
                   </Button>
@@ -124,6 +132,18 @@ export function CustomerDetail() {
       {open === 'pay' && <PaymentForm customer={customer} onClose={close} onSaved={refresh} />}
       {open === 'edit' && <CustomerForm customer={customer} onClose={close} onSaved={refresh} />}
       {open === 'complaint' && <ComplaintForm customer={customer} onClose={close} onSaved={refresh} />}
+      {open === 'link' && (
+        <ShareLink
+          title="UPI payment link"
+          text={`This link shows ${customer.name}'s bill. Send it only to them.`}
+          link={payPageLink(customer)}
+          phone={customer.phone}
+          message={(link) =>
+            `Namaste ${customer.name} ji,\n\nApna WiFi bill dekhne aur UPI se pay karne ke liye:\n${link}\n\nDhanyavaad,\n${BUSINESS_NAME}`
+          }
+          onClose={close}
+        />
+      )}
       {open === 'delete' && (
         <ConfirmSheet
           title="Delete customer?"

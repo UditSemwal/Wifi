@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { requireAdmin } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.js';
+import claimRoutes from './routes/claims.js';
 import complaintRoutes from './routes/complaints.js';
 import customerRoutes from './routes/customers.js';
 import dashboardRoutes from './routes/dashboard.js';
@@ -34,6 +35,7 @@ app.use('/api/customers', customerRoutes);
 app.use('/api/plans', planRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/complaints', complaintRoutes);
+app.use('/api/claims', claimRoutes);
 app.use('/api/export', exportRoutes);
 
 app.use(notFound);

@@ -1,14 +1,15 @@
 import { supabase } from '../config/supabase.js';
 import { unwrap } from '../utils/errors.js';
-import { addDays, todayInIndia, withDueInfo } from '../utils/dates.js';
-import { CUSTOMER_FIELDS } from './customers.js';
+import { addDays, todayInIndia } from '../utils/dates.js';
+import { listPendingClaims } from './claims.js';
+import { CUSTOMER_FIELDS, forOwner } from './customers.js';
 
 const DUE_SOON_DAYS = 3;
 
 export async function getDashboard() {
   const today = todayInIndia();
 
-  const [summary, due] = await Promise.all([
+  const [summary, due, pendingClaims] = await Promise.all([
     supabase.rpc('dashboard_summary', { p_today: today }),
     // Active customers who are overdue or due within the next 3 days.
     supabase
@@ -20,11 +21,13 @@ export async function getDashboard() {
       .order('next_due_date')
       .order('name')
       .limit(1000),
+    listPendingClaims(),
   ]);
 
   return {
     today,
     ...unwrap(summary),
-    due_customers: unwrap(due).map((c) => withDueInfo(c, today)),
+    due_customers: unwrap(due).map((c) => forOwner(c, today)),
+    pending_claims: pendingClaims,
   };
 }

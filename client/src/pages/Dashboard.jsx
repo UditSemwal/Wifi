@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useApi } from '../api/useApi.js';
+import { ClaimList } from '../components/ClaimList.jsx';
 import { PaymentForm } from '../components/PaymentForm.jsx';
 import { ReminderButton } from '../components/ReminderButton.jsx';
 import { Button, LoadState } from '../components/ui.jsx';
@@ -10,10 +11,22 @@ import { dueText, formatDate, formatMoney } from '../utils/format.js';
 export function Dashboard() {
   const state = useApi('/dashboard');
   const [paying, setPaying] = useState(null);
+  const { reload } = state;
+
+  // Check for new UPI messages every minute, and when the owner returns to the app.
+  useEffect(() => {
+    const refresh = () => document.visibilityState === 'visible' && reload();
+    const timer = setInterval(refresh, 60_000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [reload]);
 
   return (
     <>
-      <LoadState state={state}>{state.data && <Content data={state.data} onPay={setPaying} />}</LoadState>
+      <LoadState state={state}>{state.data && <Content data={state.data} onPay={setPaying} onChanged={reload} />}</LoadState>
       {paying && (
         <PaymentForm
           customer={paying}
@@ -28,7 +41,7 @@ export function Dashboard() {
   );
 }
 
-function Content({ data, onPay }) {
+function Content({ data, onPay, onChanged }) {
   const due = data.due_customers;
   const total = due.reduce((sum, customer) => sum + customer.amount_due, 0);
 
@@ -47,6 +60,8 @@ function Content({ data, onPay }) {
 
   return (
     <div className="space-y-8">
+      {data.pending_claims.length > 0 && <ClaimList claims={data.pending_claims} onChanged={onChanged} />}
+
       <section>
         <h1 className="text-[28px] leading-tight font-semibold">
           {due.length === 0

@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Link2, Plus } from 'lucide-react';
 import { useApi } from '../api/useApi.js';
 import { ComplaintForm } from '../components/ComplaintForm.jsx';
-import { ComplaintLink } from '../components/ComplaintLink.jsx';
 import { ComplaintList } from '../components/ComplaintList.jsx';
+import { ShareLink } from '../components/ShareLink.jsx';
 import { Button, Filters, LoadState, PageHeader, Pager } from '../components/ui.jsx';
+import { BUSINESS_NAME } from '../utils/business.js';
 
 const FILTERS = [
   ['', 'All'],
@@ -59,7 +60,17 @@ export function Complaints() {
         )}
       </LoadState>
 
-      {sharing && <ComplaintLink onClose={() => setSharing(false)} />}
+      {sharing && (
+        <ShareLink
+          title="Customer complaint link"
+          text="Customers open this link and send a complaint with their registered mobile number. They do not need to log in."
+          link={`${window.location.origin}/complaint`}
+          message={(link) =>
+            `Internet mein koi problem hai? Apni complaint yahan bhejein:\n${link}\n\n${BUSINESS_NAME}`
+          }
+          onClose={() => setSharing(false)}
+        />
+      )}
       {adding && (
         <ComplaintForm
           onClose={() => setAdding(false)}

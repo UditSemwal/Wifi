@@ -3,6 +3,9 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+// An optional setting that is left empty counts as not set.
+const optional = (rule) => z.preprocess((v) => v?.trim() || undefined, rule.optional());
+
 const schema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   SUPABASE_URL: z.url('must be your Supabase project URL'),
@@ -16,6 +19,15 @@ const schema = z.object({
     .regex(/^\$2[aby]\$\d{2}\$.{53}$/, 'is not valid; run "npm run setup:secrets"'),
   JWT_SECRET: z.string({ error: 'is missing; run "npm run setup:secrets"' }).min(32, 'needs 32+ characters; run "npm run setup:secrets"'),
   JWT_EXPIRES_IN: z.string().regex(/^\d+[smhd]$/, 'must look like 7d or 12h').default('7d'),
+  // UPI payment links. Without UPI_ID the feature stays off.
+  UPI_ID: optional(z.string().regex(/^[\w.-]+@[A-Za-z][A-Za-z0-9]+$/, 'must look like name@bank')),
+  UPI_NAME: optional(z.string().max(50, 'is too long')),
+  OWNER_WHATSAPP: optional(
+    z
+      .string()
+      .transform((v) => v.replace(/\D/g, '').replace(/^(?:0|91)(?=\d{10}$)/, ''))
+      .refine((v) => /^[6-9]\d{9}$/.test(v), 'must be a 10-digit mobile number'),
+  ),
   CLIENT_ORIGIN: z
     .string()
     .min(1)

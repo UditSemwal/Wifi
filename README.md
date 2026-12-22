@@ -11,6 +11,7 @@ A phone-friendly web app for a small WiFi / broadband business in India: custome
 
 1. Create a free project at [supabase.com](https://supabase.com). Choose the Mumbai region.
 2. Open **SQL Editor**, paste all of `supabase/schema.sql` and press **Run**. Run it once only.
+   Then run `supabase/add-upi-payments.sql` the same way.
 3. Open **Project Settings > API Keys** and copy the **secret** key (`sb_secret_...`, or the older `service_role` key). Copy the project URL too.
 
 The secret key gives full access to your data. Put it only in `server/.env` or your server host's settings.
@@ -60,6 +61,9 @@ Run the tests with `npm test` inside `server` or `client`.
 | server | `ADMIN_PASSWORD_HASH` | From `npm run setup:secrets` |
 | server | `JWT_SECRET` | From `npm run setup:secrets` |
 | server | `JWT_EXPIRES_IN` | How long a login lasts, such as `7d` |
+| server | `UPI_ID` | Optional. UPI ID that receives payments. Turns payment links on. |
+| server | `UPI_NAME` | Name shown in UPI apps for that ID |
+| server | `OWNER_WHATSAPP` | Number that receives "I have paid" messages |
 | server | `CLIENT_ORIGIN` | Website address allowed to use the API |
 | client | `VITE_API_URL` | Server address. Leave it out when both parts are on Vercel. |
 | client | `VITE_BUSINESS_NAME` | Name shown in WhatsApp messages |
@@ -118,17 +122,28 @@ Customers can send a complaint at `https://<your-website>/complaint` without log
 - There is no OTP, so call the customer before sending a technician.
 - Limits: 3 complaints per number per day, and 5 unresolved complaints per customer.
 
-## 7. Free plan limits
+## 7. UPI payment links
+
+Set `UPI_ID`, `UPI_NAME` and `OWNER_WHATSAPP`, then restart or redeploy. Every active customer gets a private link, found on their page and inside WhatsApp reminders.
+
+1. The customer pays by UPI and enters the 12-digit UTR number from the receipt.
+2. The payment appears on **Home** under "UPI payments to check". Nothing is recorded yet.
+3. The owner checks the bank, then taps **Money received** or **Reject**. Only the first one records a payment and moves the due date.
+
+The app cannot see the bank account. Never confirm from a screenshot. Automatic confirmation needs a payment gateway.
+
+## 8. Free plan limits
 
 - Render's free server sleeps after 15 idle minutes. The next visit takes about a minute, and the app shows a message.
 - Supabase pauses a free project after about a week without activity. Open its dashboard to resume it.
 - Supabase's free plan has no automatic backups. Download both CSV files every week.
 
-## 8. Common problems
+## 9. Common problems
 
 | Problem | Fix |
 |---|---|
 | "NetBill cannot start" | The message lists the wrong values in `server/.env`. |
 | "Cannot reach the server" | Check that the server is running, `VITE_API_URL` is right, and `CLIENT_ORIGIN` exactly matches the website address. |
 | "Something went wrong on the server" | Read the server terminal or Render logs. Usually `schema.sql` was not run, or the Supabase key is wrong. |
+| "Database update is pending" | Run `supabase/add-upi-payments.sql` in the Supabase SQL Editor. |
 | "Too many wrong attempts" | Wait 15 minutes. |

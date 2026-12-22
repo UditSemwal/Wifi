@@ -8,13 +8,15 @@ import { Dashboard } from './pages/Dashboard.jsx';
 import { Login } from './pages/Login.jsx';
 import { Payments } from './pages/Payments.jsx';
 import { Plans } from './pages/Plans.jsx';
+import { PublicPay } from './pages/PublicPay.jsx';
 import { PublicComplaint } from './pages/PublicComplaint.jsx';
 
 export function App() {
   return (
     <Routes>
-      {/* For customers: the only page that opens without a login. */}
+      {/* For customers: the only pages that open without a login. */}
       <Route path="complaint" element={<PublicComplaint />} />
+      <Route path="pay/:token" element={<PublicPay />} />
       <Route path="*" element={<AdminApp />} />
     </Routes>
   );

@@ -1,10 +1,17 @@
+import { env } from '../config/env.js';
 import { supabase } from '../config/supabase.js';
 import { AppError, unwrap } from '../utils/errors.js';
 import { dayOfMonth, withDueInfo } from '../utils/dates.js';
 import { PAGE_SIZE, pageRange, readAll } from '../utils/paging.js';
 
 export const CUSTOMER_FIELDS =
-  'id,name,phone,address,plan_id,monthly_price,start_date,next_due_date,billing_day,status,created_at,plan:plans(name,speed_mbps)';
+  'id,name,phone,address,plan_id,monthly_price,start_date,next_due_date,billing_day,status,created_at,pay_token,plan:plans(name,speed_mbps)';
+
+// Adds what is due. The payment link is sent only when UPI is set up.
+export function forOwner(customer, today) {
+  const { pay_token, ...rest } = withDueInfo(customer, today);
+  return env.UPI_ID ? { ...rest, pay_token } : rest;
+}
 
 // Search text goes inside a filter string, so keep only letters (any language),
 // numbers, spaces, dots and hyphens.
@@ -32,7 +39,7 @@ export async function listCustomers({ search, status, page }) {
   const result = await query.order('name').order('id').range(...pageRange(page));
   // Supabase answers with an error when the page is past the last row.
   if (result.error?.code === 'PGRST103') return { items: [], total: 0, page, page_size: PAGE_SIZE };
-  const items = unwrap(result).map((c) => withDueInfo(c));
+  const items = unwrap(result).map((c) => forOwner(c));
   return { items, total: result.count, page, page_size: PAGE_SIZE };
 }
 
@@ -46,7 +53,7 @@ export async function getCustomer(id) {
       .maybeSingle(),
   );
   if (!customer) throw new AppError(404, 'Customer not found. They may have been deleted.');
-  return withDueInfo(customer);
+  return forOwner(customer);
 }
 
 // A retired plan can stay on an old customer but cannot be newly chosen.
@@ -61,7 +68,7 @@ async function checkPlan(planId) {
 
 export async function createCustomer(input) {
   await checkPlan(input.plan_id);
-  return withDueInfo(
+  return forOwner(
     unwrap(
       await supabase
         .from('customers')
@@ -83,7 +90,7 @@ export async function updateCustomer(id, input) {
     changes.billing_day = dayOfMonth(input.next_due_date);
   }
 
-  return withDueInfo(
+  return forOwner(
     unwrap(
       await supabase
         .from('customers')
@@ -106,6 +113,14 @@ export async function deleteCustomer(id) {
       .is('deleted_at', null)
       .select('id')
       .single(),
+  );
+  // Nothing should wait for a customer who is gone.
+  unwrap(
+    await supabase
+      .from('payment_claims')
+      .update({ status: 'rejected', decided_at: new Date().toISOString() })
+      .eq('customer_id', id)
+      .eq('status', 'pending'),
   );
 }
 

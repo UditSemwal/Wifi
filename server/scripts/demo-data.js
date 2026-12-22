@@ -99,6 +99,9 @@ const planIds = PLANS.map((plan) => plan.id);
 
 async function remove() {
   unwrap(await supabase.from('complaints').delete().in('customer_id', customerIds));
+  const claims = await supabase.from('payment_claims').delete().in('customer_id', customerIds);
+  // The table is missing when add-upi-payments.sql has not been run; that is fine here.
+  if (claims.error?.code !== 'PGRST205') unwrap(claims);
   unwrap(await supabase.from('payments').delete().in('customer_id', customerIds));
   unwrap(await supabase.from('customers').delete().in('id', customerIds));
   for (const plan of PLANS) {

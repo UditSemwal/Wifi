@@ -101,6 +101,17 @@ export const publicComplaintBody = z.object({
     .max(500, 'Problem 500 characters se kam mein likhein.'),
 });
 
+// Used by the customer's payment link, so messages are in Hinglish.
+export const payParams = z.object({ token: z.uuid({ error: 'Ye payment link sahi nahi hai.' }) });
+
+export const claimBody = z.object({
+  months: z.coerce.number().int().min(1).max(12),
+  utr: z
+    .string({ error: 'UTR number likhein.' })
+    .transform((v) => v.replace(/\s/g, ''))
+    .refine((v) => /^\d{12}$/.test(v), 'UTR 12 digit ka number hota hai. Payment ki receipt mein dekhein.'),
+});
+
 export const complaintUpdate = z.object({
   description: text('Complaint', 1000),
   status: complaintStatus,
