@@ -12,6 +12,9 @@ import { formatDate, formatMoney } from '../utils/format.js';
 import { upiLink } from '../utils/upi.js';
 import { paidLink } from '../utils/whatsapp.js';
 
+// UPI apps allow at most this much from a QR picked from the gallery (personal IDs).
+const GALLERY_QR_LIMIT = 2000;
+
 // A customer's own bill page, opened from their private link.
 export function PublicPay() {
   const { token } = useParams();
@@ -148,22 +151,39 @@ function PayForm({ bill, token, onSent }) {
             )}
           </Field>
         </div>
-        <a href={link} className={`${buttonClass('primary')} mt-4 w-full`}>
-          {formatMoney(amount)} UPI app se pay karein
-        </a>
-        <p className="mt-2 text-[15px] text-soft">
-          Button na chale to QR ka screenshot apni UPI app mein kholein, ya UPI ID par {formatMoney(amount)} bhejein.
-        </p>
-        <div className="mx-auto mt-4 w-56">
+
+        {bill.pay_button && (
+          <a href={link} className={`${buttonClass('primary')} mt-4 w-full`}>
+            {formatMoney(amount)} UPI app se pay karein
+          </a>
+        )}
+
+        <div className="mt-4 rounded-md bg-ground px-4 py-4">
+          <p className="text-soft">Is UPI ID par {formatMoney(amount)} bhejein:</p>
+          <p className="mt-1 text-xl font-semibold break-all">{bill.upi_id}</p>
+          {bill.upi_name && <p className="text-[15px] text-soft">Naam: {bill.upi_name}</p>}
+          <div className="mt-3 grid">
+            <CopyButton
+              text={bill.upi_id}
+              variant={bill.pay_button ? 'outline' : 'primary'}
+              label="UPI ID copy karein"
+              done="Copy ho gayi, ab UPI app kholein"
+            />
+          </div>
+          <p className="mt-3 text-[15px] text-soft">
+            UPI app mein &quot;Pay to UPI ID&quot; chunein, ye ID paste karein aur {formatMoney(amount)} bhejein.
+          </p>
+        </div>
+
+        <p className="mt-6 font-medium">Ya doosre phone se ye QR scan karein:</p>
+        <div className="mx-auto mt-2 w-56">
           <QrCode text={link} label={`${formatMoney(amount)} ka UPI QR code`} />
         </div>
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-md bg-ground px-3 py-2">
-          <div className="min-w-0">
-            <p className="font-semibold break-all">{bill.upi_id}</p>
-            {bill.upi_name && <p className="text-[15px] text-soft">Naam: {bill.upi_name}</p>}
-          </div>
-          <CopyButton text={bill.upi_id} label="Copy" done="Copied" />
-        </div>
+        {amount <= GALLERY_QR_LIMIT && (
+          <p className="mt-2 text-[15px] text-soft">
+            Isi phone par hain to QR ka screenshot lekar UPI app ke scanner mein gallery se kholein.
+          </p>
+        )}
       </section>
 
       <section className="mt-8 border-t border-line pt-6">

@@ -63,6 +63,7 @@ Run the tests with `npm test` inside `server` or `client`.
 | server | `JWT_EXPIRES_IN` | How long a login lasts, such as `7d` |
 | server | `UPI_ID` | Optional. UPI ID that receives payments. Turns payment links on. |
 | server | `UPI_NAME` | Name shown in UPI apps for that ID |
+| server | `UPI_MERCHANT` | `yes` only for a merchant (business) UPI ID. Shows a pay button. |
 | server | `OWNER_WHATSAPP` | Number that receives "I have paid" messages |
 | server | `CLIENT_ORIGIN` | Website address allowed to use the API |
 | client | `VITE_API_URL` | Server address. Leave it out when both parts are on Vercel. |
@@ -129,6 +130,8 @@ Set `UPI_ID`, `UPI_NAME` and `OWNER_WHATSAPP`, then restart or redeploy. Every a
 1. The customer pays by UPI and enters the 12-digit UTR number from the receipt.
 2. The payment appears on **Home** under "UPI payments to check". Nothing is recorded yet.
 3. The owner checks the bank, then taps **Money received** or **Reject**. Only the first one records a payment and moves the due date.
+
+UPI apps block payments started from a button or link to a **personal** UPI ID, and limit a QR opened from the gallery to ₹2,000. So with a personal ID the page asks customers to copy the UPI ID or scan the QR. A merchant ID has no such block: set `UPI_MERCHANT` to `yes`.
 
 The app cannot see the bank account. Never confirm from a screenshot. Automatic confirmation needs a payment gateway.
 

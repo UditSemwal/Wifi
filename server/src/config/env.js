@@ -22,6 +22,9 @@ const schema = z.object({
   // UPI payment links. Without UPI_ID the feature stays off.
   UPI_ID: optional(z.string().regex(/^[\w.-]+@[A-Za-z][A-Za-z0-9]+$/, 'must look like name@bank')),
   UPI_NAME: optional(z.string().max(50, 'is too long')),
+  // UPI apps block pay buttons for personal UPI IDs, so the button is only
+  // for a merchant (business) UPI ID.
+  UPI_MERCHANT: optional(z.enum(['yes', 'no'], 'must be yes or no')),
   OWNER_WHATSAPP: optional(
     z
       .string()

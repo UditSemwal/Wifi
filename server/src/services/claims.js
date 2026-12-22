@@ -71,6 +71,7 @@ export async function getPayPage(token) {
     latest_claim: latest ?? null,
     upi_id: env.UPI_ID ?? null,
     upi_name: env.UPI_NAME ?? null,
+    pay_button: env.UPI_MERCHANT === 'yes',
     owner_whatsapp: env.OWNER_WHATSAPP ?? null,
   };
 }

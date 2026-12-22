@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from './ui.jsx';
 
-export function CopyButton({ text, label, done }) {
+export function CopyButton({ text, label, done, variant = 'outline' }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -14,7 +14,7 @@ export function CopyButton({ text, label, done }) {
   }
 
   return (
-    <Button variant="outline" onClick={copy}>
+    <Button variant={variant} onClick={copy}>
       {copied ? done : label}
     </Button>
   );
